@@ -1,35 +1,65 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
+import { View, Text, Image } from 'react-native'
+import React from 'react'
+import { Tabs } from 'expo-router'
+import { images } from '@/constants/images'
+import { icons } from '@/constants/icons'
 
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
+const _layout = () => {
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
-        }}
+    <Tabs>
+      <Tabs.Screen name="Intro" options={{ headerShown: false, title: 'Intro' ,
+        tabBarIcon: ({ focused }) => (
+          <>
+          <Image source={icons.home} tintColor="#151312" className='size-5'/>
+          </>
+
+        )}
+      }
+       />
+      <Tabs.Screen name="Welcome" options={{ headerShown: false, title: 'Welcome' ,
+        tabBarIcon: ({ focused }) => (
+          <>
+          <Image source={icons.home} tintColor="#151312" className='size-5'/>
+          </>
+
+        )}
+      }
+       />
+      <Tabs.Screen name="index" options={{ headerShown: false, title: 'Home' ,
+        tabBarIcon: ({ focused }) => (
+          <>
+          <Image source={icons.home} tintColor="#151312" className='size-5'/>
+          </>
+
+        )}
+      }
+       />
+      <Tabs.Screen name="Categories" options={{ headerShown: false, title: 'Categories' ,
+       tabBarIcon: ({ focused }) => (
+          <>
+          <Image source={icons.categories} tintColor="#151312" className='size-5'/>
+          </>
+       ) 
+      }}
       />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
-        }}
+      <Tabs.Screen name="Cart" options={{ headerShown: false, title: 'Cart',
+       tabBarIcon: ({ focused }) => (
+          <>
+          <Image source={icons.cart} tintColor="#151312" className='size-5'/>
+          </>
+       ) 
+      }}
+      />
+      <Tabs.Screen name="Profile" options={{ headerShown: false, title: 'Profile' ,
+       tabBarIcon: ({ focused }) => (
+          <>
+          <Image source={icons.person} tintColor="#151312" className='size-5'/>
+          </>
+       ) 
+      }}
       />
     </Tabs>
-  );
+  )
 }
+
+export default _layout

@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "StudyHub",
-    "slug": "StudyHub",
+    "name": "Stationary-X",
+    "slug": "Stationary-X",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "studyhub",
+    "scheme": "Stationary-X",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
