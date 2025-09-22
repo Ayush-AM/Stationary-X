@@ -13,6 +13,7 @@ import sc from "@/assets/images/sc.png"
 import sd from "@/assets/images/sd.png"
 import sn from "@/assets/images/sn.png"
 import ss from "@/assets/images/ss.png"
+import profile from "@/assets/images/profile.png"
 
 
 export const images = {
@@ -31,7 +32,7 @@ export const images = {
   sd,
   sn,
   ss,
-
+  profile
 
 
 };

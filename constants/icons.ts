@@ -15,6 +15,7 @@ import files from "@/assets/icons/files.png";
 import print from "@/assets/icons/print.png";
 import scissors from "@/assets/icons/scissors.png";
 import calculators from "@/assets/icons/calculators.png";
+import rightarrow from "@/assets/icons/rightarrow.png"
 
 export const icons = {
   home,
@@ -34,4 +35,5 @@ export const icons = {
   print,
   scissors,
   calculators,
+  rightarrow
 };
