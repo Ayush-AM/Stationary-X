@@ -61,7 +61,6 @@ const productData = {
   ],
 };
 
-
 export default function ProductCategory() {
   const { category } = useLocalSearchParams();
   const [selectedFilter, setSelectedFilter] = useState('All');
@@ -86,7 +85,6 @@ export default function ProductCategory() {
 
   const filters = getFilters(categoryName);
 
-  // Filter products based on selected filter
   const filteredProducts = selectedFilter === 'All' 
     ? allProducts 
     : allProducts.filter(product => 

@@ -63,7 +63,7 @@ export default function OrderHistory() {
 const renderOrderItem = ({ item }: { item: OrderItem }) => (
   <TouchableOpacity
     className="flex-row items-center p-4"
-    onPress={() => console.log('Order selected:', item.id)}
+    onPress={() => router.push('/order-details')}
   >
     <Image 
       source={{ uri: item.imageUrl }} 

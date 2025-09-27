@@ -58,17 +58,24 @@ export default function ScheduledOrders() {
   );
 
   // Component to render each item in the list
-  const renderOrderItem = ({ item }: { item: ScheduledOrder }) => (
-    <View className="flex-row justify-between items-center mb-4">
-      <View>
-        <Text className="text-base text-black">Scheduled for</Text>
-        <Text className="text-sm text-gray-500">{item.items} items</Text>
-      </View>
-      <TouchableOpacity className="bg-gray-100 px-8 py-2.5 rounded-lg">
-        <Text className="text-base font-medium text-gray-800">View</Text>
-      </TouchableOpacity>
+const renderOrderItem = ({ item }: { item: ScheduledOrder }) => (
+  <View className="flex-row justify-between items-center mb-4">
+    <View>
+      <Text className="text-base text-black">Scheduled for</Text>
+      <Text className="text-sm text-gray-500">{item.items} items</Text>
     </View>
-  );
+    <TouchableOpacity 
+      className="bg-gray-100 px-8 py-2.5 rounded-lg"
+      onPress={() => router.push({
+        pathname: '/scheduled-order-details',
+        params: { orderId: item.id }
+      })}
+    >
+      <Text className="text-base font-medium text-gray-800">View</Text>
+    </TouchableOpacity>
+  </View>
+);
+
   
   // Conditionally render a loading spinner or the list
   const renderContent = () => {

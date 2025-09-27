@@ -6,9 +6,9 @@ import { BackHandler } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 
 export default function EditProfile() {
-  const [name, setName] = useState('Sophia Carter');
-  const [email, setEmail] = useState('sophia.carter@email.com');
-  const [phone, setPhone] = useState('+1 234 567 890');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
 
   useFocusEffect(
@@ -62,13 +62,6 @@ export default function EditProfile() {
           className="bg-gray-100 rounded-lg p-4 mb-4 text-base"
         />
 
-        <Text className="text-base text-gray-600 mb-2">Password</Text>
-        <TextInput
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          className="bg-gray-100 rounded-lg p-4 mb-8 text-base"
-        />
 
         <View className="flex-row justify-between items-center">
           <TouchableOpacity
