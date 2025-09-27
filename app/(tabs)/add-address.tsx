@@ -1,18 +1,26 @@
-import { View, Text, TextInput, TouchableOpacity, Switch } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Switch, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
 import React, { useState, useCallback } from 'react';
 import { BackHandler } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 
+interface AddressRequest {
+  line1: string;
+  line2: string;
+  city: string;
+  state: string;
+  pin: string;
+}
+
 export default function AddAddress() {
-  const [recipientName, setRecipientName] = useState('');
-  const [streetAddress, setStreetAddress] = useState('');
+  const [line1, setLine1] = useState('');
+  const [line2, setLine2] = useState('');
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
   const [zipCode, setZipCode] = useState('');
-  const [phoneNumber, setPhoneNumber] = useState('');
   const [isDefault, setIsDefault] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -26,6 +34,49 @@ export default function AddAddress() {
     }, [])
   );
 
+  const handleSaveAddress = async () => {
+    if (!line1 || !city || !state || !zipCode) {
+      Alert.alert('Error', 'Please fill all required fields');
+      return;
+    }
+
+    setLoading(true);
+    const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4ZDY4Y2Y5Y2FkMjBiZWY5YTYzODgxMCIsImlhdCI6MTc1ODg5Mjg1NywiZXhwIjoxNzU4OTc5MjU3fQ.Njznmu8y-wxQKUo2CaFjro3sTWT24OdIegeAwfW5U1Q';
+    
+    const addressData: AddressRequest = {
+      line1,
+      line2,
+      city,
+      state,
+      pin: zipCode
+    };
+
+    try {
+      const response = await fetch('https://stationaryx-bd.onrender.com/api/v1/address', {
+        method: 'POST',
+        headers: {
+          'Authorization': token,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(addressData)
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        Alert.alert('Success', 'Address added successfully!');
+        router.push('/saved-addresses');
+      } else {
+        const errorText = await response.text();
+        Alert.alert('Error', errorText || 'Failed to save address');
+      }
+    } catch (error) {
+      console.error('Error saving address:', error);
+      Alert.alert('Error', 'Network error. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <SafeAreaView className="flex-1 bg-white">
       <View className="flex-row items-center px-4 pt-2.5 pb-2.5">
@@ -37,17 +88,24 @@ export default function AddAddress() {
       </View>
 
       <View className="flex-1 px-6 mt-4">
-        <Text className="text-lg text-black mb-1">Recipient Name</Text>
+        {/* <Text className="text-lg text-black mb-1">Recipient Name</Text>
         <TextInput
           value={recipientName}
           onChangeText={setRecipientName}
           className="bg-gray-100 rounded-md p-3 mb-4"
+        /> */}
+
+        <Text className="text-lg text-black mb-1">Line 1</Text>
+        <TextInput
+          value={line1}
+          onChangeText={setLine1}
+          className="bg-gray-100 rounded-md p-3 mb-4"
         />
 
-        <Text className="text-lg text-black mb-1">Street Address</Text>
+        <Text className="text-lg text-black mb-1">Line 2 (optional)</Text>
         <TextInput
-          value={streetAddress}
-          onChangeText={setStreetAddress}
+          value={line2}
+          onChangeText={setLine2}
           className="bg-gray-100 rounded-md p-3 mb-4"
         />
 
@@ -73,13 +131,13 @@ export default function AddAddress() {
           className="bg-gray-100 rounded-md p-3 mb-4"
         />
 
-        <Text className="text-lg text-black mb-1">Phone Number</Text>
+        {/* <Text className="text-lg text-black mb-1">Phone Number</Text>
         <TextInput
           value={phoneNumber}
           onChangeText={setPhoneNumber}
           keyboardType="phone-pad"
           className="bg-gray-100 rounded-md p-3 mb-4"
-        />
+        /> */}
 
         <View className="flex-row justify-between items-center mb-6">
           <Text className="text-lg text-black">Set as default address</Text>
@@ -101,13 +159,15 @@ export default function AddAddress() {
         </TouchableOpacity>
 
         <TouchableOpacity
-          onPress={() => {
-            console.log('Save Address');
-            router.push('/saved-addresses');
-          }}
-          className="bg-red-500 px-6 py-3 rounded-lg flex-1 ml-2"
+          onPress={handleSaveAddress}
+          disabled={loading}
+          className={`px-6 py-3 rounded-lg flex-1 ml-2 ${loading ? 'bg-gray-400' : 'bg-red-500'}`}
         >
-          <Text className="text-white font-semibold text-base text-center">Save Address</Text>
+          {loading ? (
+            <ActivityIndicator color="white" />
+          ) : (
+            <Text className="text-white font-semibold text-base text-center">Save Address</Text>
+          )}
         </TouchableOpacity>
       </View>
     </SafeAreaView>
