@@ -12,6 +12,8 @@ import {
 import { icons } from "@/constants/icons";
 import { images } from "@/constants/images";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { saveToken } from "@/utils/tokenStorage";
+import { apiRequest } from "@/utils/apiClient";
 
 
 const categoryItems = [
@@ -66,11 +68,8 @@ const handleContinue = async () => {
     const fullPhone = phoneNumber.replace(' ', '');
     console.log('Sending OTP for phone:', fullPhone);
     
-    const response = await fetch('https://stationaryx-bd.onrender.com/api/v1/send_otp', {
+    const response = await apiRequest('/send_otp', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
       body: JSON.stringify({
         phone: fullPhone
       })
@@ -109,11 +108,8 @@ const handleContinue = async () => {
       const fullPhone = phoneNumber.replace(' ', '');
       console.log('Verifying OTP for phone:', fullPhone, 'OTP:', otp);
       
-      const response = await fetch('https://stationaryx-bd.onrender.com/api/v1/verify_otp', {
+      const response = await apiRequest('/verify_otp', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify({
           phone: fullPhone,
           code: otp
@@ -127,6 +123,12 @@ const handleContinue = async () => {
       if (response.ok) {
         const data = JSON.parse(responseText);
         console.log('Login successful, token:', data.token);
+        
+        try {
+          await saveToken(data.token);
+        } catch (error) {
+          console.error('Failed to save token:', error);
+        }
         
         setIsLoading(false);
         setIsOtpModalVisible(false);
