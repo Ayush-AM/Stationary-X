@@ -1,4 +1,4 @@
-import { View, Text, TextInput, TouchableOpacity, Switch, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React, { useState, useCallback, useEffect } from 'react';
@@ -24,7 +24,7 @@ export default function AddAddress() {
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
   const [zipCode, setZipCode] = useState('');
-  const [isDefault, setIsDefault] = useState(false);
+
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -40,7 +40,7 @@ export default function AddAddress() {
       setCity('');
       setState('');
       setZipCode('');
-      setIsDefault(false);
+
     }
   }, [addressId]);
 
@@ -173,15 +173,7 @@ export default function AddAddress() {
           className="bg-gray-100 rounded-md p-3 mb-4"
         /> */}
 
-        <View className="flex-row justify-between items-center mb-6">
-          <Text className="text-lg text-black">Set as default address</Text>
-          <Switch
-            value={isDefault}
-            onValueChange={setIsDefault}
-            trackColor={{ false: '#767577', true: '#ef4444' }}
-            thumbColor={isDefault ? '#ffffff' : '#f4f3f4'}
-          />
-        </View>
+
       </View>
 
       <View className="flex-row justify-between px-6 pb-6">

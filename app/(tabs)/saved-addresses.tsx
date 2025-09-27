@@ -129,6 +129,38 @@ export default function SavedAddresses() {
     }
   };
 
+  const setDefaultAddress = async (addressId: string) => {
+    const token = await getToken();
+    if (!token) {
+      Alert.alert('Error', 'Authentication token not found');
+      return;
+    }
+    
+    try {
+      const response = await fetch('https://stationaryx-bd.onrender.com/api/v1/default-address', {
+        method: 'PATCH',
+        headers: {
+          'Authorization': token,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          addressId: addressId
+        })
+      });
+      
+      if (response.ok) {
+        Alert.alert('Success', 'Default address updated successfully!');
+        fetchAddresses();
+      } else {
+        const errorText = await response.text();
+        Alert.alert('Error', errorText || 'Failed to set default address');
+      }
+    } catch (error) {
+      console.error('Failed to set default address:', error);
+      Alert.alert('Error', 'Network error. Please try again.');
+    }
+  };
+
   const renderAddress = ({ item }: { item: Address }) => (
     <View className="bg-gray-50 p-4 mb-3 rounded-lg">
       <View className="flex-row justify-between items-start">
@@ -136,11 +168,18 @@ export default function SavedAddresses() {
           <Text className="text-base font-semibold text-gray-900">{item.line1}</Text>
           {item.line2 && <Text className="text-sm text-gray-600">{item.line2}</Text>}
           <Text className="text-sm text-gray-600">{item.city}, {item.state} - {item.pin}</Text>
-          {item.isDefault && (
-            <View className="mt-2">
-              <Text className="text-xs bg-red-100 text-red-600 px-2 py-1 rounded self-start">Default</Text>
-            </View>
-          )}
+          <View className="mt-2 flex-row items-center">
+            {item.isDefault ? (
+              <Text className="text-xs bg-red-100 text-red-600 px-2 py-1 rounded">Default</Text>
+            ) : (
+              <TouchableOpacity 
+                onPress={() => setDefaultAddress(item.id)}
+                className="bg-blue-500 px-3 py-1 rounded"
+              >
+                <Text className="text-xs text-white font-medium">Set as Default</Text>
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
         <View className="flex-row ml-2">
           <TouchableOpacity className="p-2" onPress={() => handleEditAddress(item)}>
