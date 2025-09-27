@@ -1,9 +1,10 @@
 import { View, Text, TextInput, TouchableOpacity, Switch, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router, useFocusEffect } from 'expo-router';
-import React, { useState, useCallback } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import React, { useState, useCallback, useEffect } from 'react';
 import { BackHandler } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { getToken } from '@/utils/tokenStorage';
 
 interface AddressRequest {
   line1: string;
@@ -14,6 +15,10 @@ interface AddressRequest {
 }
 
 export default function AddAddress() {
+  const params = useLocalSearchParams();
+  const isEditMode = params.editMode === 'true';
+  const addressId = params.addressId as string;
+  
   const [line1, setLine1] = useState('');
   const [line2, setLine2] = useState('');
   const [city, setCity] = useState('');
@@ -21,6 +26,23 @@ export default function AddAddress() {
   const [zipCode, setZipCode] = useState('');
   const [isDefault, setIsDefault] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (isEditMode) {
+      setLine1(params.line1 as string || '');
+      setLine2(params.line2 as string || '');
+      setCity(params.city as string || '');
+      setState(params.state as string || '');
+      setZipCode(params.pin as string || '');
+    } else {
+      setLine1('');
+      setLine2('');
+      setCity('');
+      setState('');
+      setZipCode('');
+      setIsDefault(false);
+    }
+  }, [addressId]);
 
   useFocusEffect(
     useCallback(() => {
@@ -41,7 +63,12 @@ export default function AddAddress() {
     }
 
     setLoading(true);
-    const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4ZDY4Y2Y5Y2FkMjBiZWY5YTYzODgxMCIsImlhdCI6MTc1ODg5Mjg1NywiZXhwIjoxNzU4OTc5MjU3fQ.Njznmu8y-wxQKUo2CaFjro3sTWT24OdIegeAwfW5U1Q';
+    const token = await getToken();
+    if (!token) {
+      Alert.alert('Error', 'Authentication token not found');
+      setLoading(false);
+      return;
+    }
     
     const addressData: AddressRequest = {
       line1,
@@ -52,23 +79,30 @@ export default function AddAddress() {
     };
 
     try {
-      const response = await fetch('https://stationaryx-bd.onrender.com/api/v1/address', {
-        method: 'POST',
+      const url = isEditMode 
+        ? `https://stationaryx-bd.onrender.com/api/v1/address/${addressId}`
+        : 'https://stationaryx-bd.onrender.com/api/v1/address';
+      
+      const method = isEditMode ? 'PATCH' : 'POST';
+      
+      const response = await fetch(url, {
+        method,
         headers: {
-          'Authorization': token,
+          'Authorization': `${token}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify(addressData)
+      }).then(response => {
+        if (response.ok) {
+          const successMessage = isEditMode ? 'Address updated successfully!' : 'Address added successfully!';
+          Alert.alert('Success', successMessage);
+          router.push('/saved-addresses');
+        } else {
+          return response.text().then(errorText => {
+            Alert.alert('Error', errorText || 'Failed to save address');
+          });
+        }
       });
-
-      if (response.ok) {
-        const data = await response.json();
-        Alert.alert('Success', 'Address added successfully!');
-        router.push('/saved-addresses');
-      } else {
-        const errorText = await response.text();
-        Alert.alert('Error', errorText || 'Failed to save address');
-      }
     } catch (error) {
       console.error('Error saving address:', error);
       Alert.alert('Error', 'Network error. Please try again.');
@@ -83,7 +117,7 @@ export default function AddAddress() {
         <TouchableOpacity onPress={() => router.push('/saved-addresses')}>
           <Feather name="arrow-left" size={24} color="black" />
         </TouchableOpacity>
-        <Text className="flex-1 text-xl font-bold text-center">Add Address</Text>
+        <Text className="flex-1 text-xl font-bold text-center">{isEditMode ? 'Edit Address' : 'Add Address'}</Text>
         <View className="w-6" />
       </View>
 
@@ -166,7 +200,7 @@ export default function AddAddress() {
           {loading ? (
             <ActivityIndicator color="white" />
           ) : (
-            <Text className="text-white font-semibold text-base text-center">Save Address</Text>
+            <Text className="text-white font-semibold text-base text-center">{isEditMode ? 'Update Address' : 'Save Address'}</Text>
           )}
         </TouchableOpacity>
       </View>

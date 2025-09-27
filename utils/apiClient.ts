@@ -11,7 +11,7 @@ export const apiRequest = async (endpoint: string, options: RequestInit = {}): P
   };
 
   if (token) {
-    headers.Authorization = `Bearer ${token}`;
+    headers.Authorization = `${token}`;
   }
 
   return fetch(`${BASE_URL}${endpoint}`, {
