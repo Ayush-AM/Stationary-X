@@ -1,15 +1,41 @@
-import { View, Text, TextInput, TouchableOpacity } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { BackHandler } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { getToken } from '@/utils/tokenStorage';
 
 export default function EditProfile() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    fetchCurrentUserData();
+  }, []);
+
+  const fetchCurrentUserData = async () => {
+    const token = await getToken();
+    if (!token) return;
+
+    try {
+      const response = await fetch('https://stationaryx-bd.onrender.com/api/v1/user', {
+        headers: {
+          'Authorization': `${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        setName(data.user.name);
+        setEmail(data.user.email);
+      }
+    } catch (error) {
+      console.error('Failed to fetch user data:', error);
+    }
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -17,15 +43,42 @@ export default function EditProfile() {
         router.push('/Profile');
         return true;
       };
-
       const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
       return () => subscription?.remove();
     }, [])
   );
 
-  const handleSaveChanges = () => {
-    console.log({ name, email, phone });
-    router.push('/Profile');
+  const handleSaveChanges = async () => {
+    setLoading(true);
+    try {
+      const token = await getToken();
+      if (!token) {
+        Alert.alert('Error', 'User token not found.');
+        return;
+      }
+
+      const response = await fetch('https://stationaryx-bd.onrender.com/api/v1/user', {
+        method: 'PATCH',
+        headers: {
+          'Authorization': `${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ name, email }),
+      });
+
+      if (response.ok) {
+        Alert.alert('Success', 'Profile updated successfully!');
+        router.push('/Profile');
+      } else {
+        const errorText = await response.text();
+        Alert.alert('Error', errorText);
+      }
+    } catch (error) {
+      console.error('Error updating profile:', error);
+      Alert.alert('Error', 'Something went wrong while updating profile.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -54,15 +107,6 @@ export default function EditProfile() {
           className="bg-gray-100 rounded-lg p-4 mb-4 text-base"
         />
 
-        <Text className="text-base text-gray-600 mb-2">Phone Number</Text>
-        <TextInput
-          value={phone}
-          onChangeText={setPhone}
-          keyboardType="phone-pad"
-          className="bg-gray-100 rounded-lg p-4 mb-4 text-base"
-        />
-
-
         <View className="flex-row justify-between items-center">
           <TouchableOpacity
             onPress={() => router.push('/Profile')}
@@ -75,7 +119,9 @@ export default function EditProfile() {
             onPress={handleSaveChanges}
             className="bg-red-500 px-6 py-4 rounded-lg"
           >
-            <Text className="text-white font-semibold text-base">Save Changes</Text>
+            <Text className="text-white font-semibold text-base">
+              {loading ? 'Saving...' : 'Save Changes'}
+            </Text>
           </TouchableOpacity>
         </View>
       </View>

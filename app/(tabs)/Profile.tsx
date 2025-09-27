@@ -1,6 +1,6 @@
 import { View, Text, Image, TouchableOpacity, SafeAreaView, ActivityIndicator } from 'react-native';
-import React, { useState, useEffect } from 'react';
-import { router } from 'expo-router';
+import React, { useState, useCallback } from 'react';
+import { router, useFocusEffect } from 'expo-router';
 import { images } from '@/constants/images';
 import { icons } from '@/constants/icons';
 import { getToken } from '@/utils/tokenStorage';
@@ -16,9 +16,11 @@ const Profile = () => {
     { title: 'Scheduled Orders', route: '/scheduled-orders' },
   ];
 
-  useEffect(() => {
-    fetchUserData();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      fetchUserData();
+    }, [])
+  );
 
   const fetchUserData = async () => {
     const url = 'https://stationaryx-bd.onrender.com/api/v1/user';
