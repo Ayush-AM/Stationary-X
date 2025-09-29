@@ -4,25 +4,117 @@ import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useState, useEffect } from 'react';
 import { BackHandler } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { getToken } from '@/utils/tokenStorage';
 
-// Define the type for a scheduled order item
 type ScheduledOrder = {
   id: string;
-  items: number;
+  totalCents: number;
+  paymentMethod: string;
+  paymentStatus: string;
+  status: string;
+  scheduledFor: string;
+  deliverySlot: string;
+  createdAt: string;
+  items: {
+    id: string;
+    qty: number;
+    priceCents: number;
+    product: {
+      id: string;
+      name: string;
+      images: string[];
+      category: string;
+    };
+  }[];
+  address: {
+    line1: string;
+    line2: string;
+    city: string;
+    state: string;
+    pin: string;
+  };
+  user: {
+    name: string;
+    email: string;
+    phone: string;
+  };
+  shop: {
+    name: string;
+    contactPhone: string;
+  };
 };
 
-// This is a fake API call function to simulate fetching data
-const fetchOrdersFromAPI = async (): Promise<ScheduledOrder[]> => {
-  console.log('Fetching data...');
-  // Simulate a network delay of 2 seconds
-  await new Promise(resolve => setTimeout(resolve, 2000));
-  // Return some dynamic data
-  return [
-    { id: '101', items: 8 },
-    { id: '102', items: 3 },
-    { id: '103', items: 15 },
-    { id: '104', items: 2 },
-  ];
+const fetchOrderById = async (orderId: string): Promise<ScheduledOrder | null> => {
+  const token = await getToken();
+  if (!token) {
+    throw new Error('No authentication token found');
+  }
+
+  const response = await fetch(`https://stationaryx-bd.onrender.com/api/v1/orders/${orderId}`, {
+    method: 'GET',
+    headers: {
+      'Authorization': token,
+      'Content-Type': 'application/json',
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+
+  const data = await response.json();
+  console.log('Order data:', data);
+  return data;
+};
+
+const fetchScheduledOrders = async (): Promise<ScheduledOrder[]> => {
+  const token = await getToken();
+  if (!token) {
+    throw new Error('No authentication token found');
+  }
+
+  // First get all orders
+  const response = await fetch('https://stationaryx-bd.onrender.com/api/v1/orders/my', {
+    method: 'GET',
+    headers: {
+      'Authorization': token,
+      'Content-Type': 'application/json',
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+
+  const data = await response.json();
+  console.log('All orders data:', data);
+  
+  if (data.success && data.orders) {
+    // Filter orders that are scheduled for future dates
+    const now = new Date();
+    const scheduledOrderIds = data.orders
+      .filter((order: any) => {
+        const scheduledDate = new Date(order.scheduledFor);
+        return scheduledDate > now && order.status !== 'COMPLETED' && order.status !== 'CANCELLED';
+      })
+      .map((order: any) => order.id);
+    
+    // Fetch detailed data for each scheduled order
+    const detailedOrders = await Promise.all(
+      scheduledOrderIds.map(async (orderId: string) => {
+        try {
+          return await fetchOrderById(orderId);
+        } catch (error) {
+          console.error(`Failed to fetch order ${orderId}:`, error);
+          return null;
+        }
+      })
+    );
+    
+    return detailedOrders.filter((order): order is ScheduledOrder => order !== null);
+  }
+  
+  return [];
 };
 
 export default function ScheduledOrders() {
@@ -31,20 +123,25 @@ export default function ScheduledOrders() {
   // State to manage loading status
   const [isLoading, setIsLoading] = useState(true);
 
-  // useEffect runs once when the component mounts to fetch data
+  const [error, setError] = useState(false);
+
+  const loadOrders = async () => {
+    try {
+      setIsLoading(true);
+      setError(false);
+      const data = await fetchScheduledOrders();
+      setOrders(data);
+    } catch (err) {
+      console.error('Failed to fetch scheduled orders:', err);
+      setError(true);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
-    fetchOrdersFromAPI()
-      .then((data) => {
-        setOrders(data); // Store the fetched data in state
-      })
-      .catch((error) => {
-        console.error("Failed to fetch orders:", error);
-        // You could also set an error state here
-      })
-      .finally(() => {
-        setIsLoading(false); // Stop loading, whether successful or not
-      });
-  }, []); // The empty array [] means this effect runs only once
+    loadOrders();
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -57,32 +154,65 @@ export default function ScheduledOrders() {
     }, [])
   );
 
-  // Component to render each item in the list
-const renderOrderItem = ({ item }: { item: ScheduledOrder }) => (
-  <View className="flex-row justify-between items-center mb-4">
-    <View>
-      <Text className="text-base text-black">Scheduled for</Text>
-      <Text className="text-sm text-gray-500">{item.items} items</Text>
+  const renderOrderItem = ({ item }: { item: ScheduledOrder }) => {
+  const scheduledDate = new Date(item.scheduledFor).toLocaleDateString();
+  const scheduledTime = new Date(item.scheduledFor).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const totalAmount = (item.totalCents / 100).toFixed(2);
+  const itemCount = item.items.reduce((sum, orderItem) => sum + orderItem.qty, 0);
+  const firstProductName = item.items[0]?.product?.name || 'Unknown Product';
+  
+  return (
+    <View className="bg-white p-4 rounded-xl mb-3 border border-gray-100">
+      <View className="flex-row justify-between items-start mb-2">
+        <View className="flex-1">
+          <Text className="text-base font-bold text-gray-800">{firstProductName}</Text>
+          <Text className="text-sm text-gray-500">Order #{item.id.slice(-8)}</Text>
+          <Text className="text-sm text-gray-500">{itemCount} items • ${totalAmount}</Text>
+        </View>
+        <View className="items-end">
+          <Text className="text-sm font-medium text-blue-600">{item.status}</Text>
+          <Text className="text-xs text-gray-500">{item.paymentStatus}</Text>
+        </View>
+      </View>
+      
+      <View className="flex-row justify-between items-center mt-3 pt-3 border-t border-gray-100">
+        <View>
+          <Text className="text-sm text-gray-600">Scheduled for</Text>
+          <Text className="text-sm font-medium text-gray-800">{scheduledDate} at {scheduledTime}</Text>
+          <Text className="text-xs text-gray-500">{item.deliverySlot}</Text>
+        </View>
+        <TouchableOpacity 
+          className="bg-red-600 px-6 py-2.5 rounded-lg"
+          onPress={() => router.push(`/scheduled-order-details?id=${item.id}`)}
+        >
+          <Text className="text-base font-medium text-white">Reschedule</Text>
+        </TouchableOpacity>
+      </View>
     </View>
-    <TouchableOpacity 
-      className="bg-gray-100 px-8 py-2.5 rounded-lg"
-      onPress={() => router.push({
-        pathname: '/scheduled-order-details',
-        params: { orderId: item.id }
-      })}
-    >
-      <Text className="text-base font-medium text-gray-800">View</Text>
-    </TouchableOpacity>
-  </View>
-);
+  );
+};
 
   
-  // Conditionally render a loading spinner or the list
-  const renderContent = () => {
+const renderContent = () => {
     if (isLoading) {
       return (
         <View className="flex-1 justify-center items-center">
           <ActivityIndicator size="large" color="#ef4444" />
+          <Text className="text-gray-600 mt-2">Loading scheduled orders...</Text>
+        </View>
+      );
+    }
+    
+    if (error) {
+      return (
+        <View className="flex-1 justify-center items-center">
+          <Text className="text-lg text-red-600 mb-4">Failed to load orders</Text>
+          <TouchableOpacity 
+            className="bg-red-600 px-6 py-3 rounded-lg"
+            onPress={loadOrders}
+          >
+            <Text className="text-white font-bold">Retry</Text>
+          </TouchableOpacity>
         </View>
       );
     }
@@ -92,8 +222,14 @@ const renderOrderItem = ({ item }: { item: ScheduledOrder }) => (
         data={orders}
         renderItem={renderOrderItem}
         keyExtractor={(item) => item.id}
-        // You can also add a message for when there are no orders
-        ListEmptyComponent={<Text className="text-center text-gray-500">No upcoming orders found.</Text>}
+        showsVerticalScrollIndicator={false}
+        ListEmptyComponent={
+          <View className="flex-1 justify-center items-center py-20">
+            <Feather name="calendar" size={48} color="#9CA3AF" />
+            <Text className="text-lg text-gray-600 mt-4">No scheduled orders</Text>
+            <Text className="text-sm text-gray-500 mt-2 text-center">Your upcoming orders will appear here</Text>
+          </View>
+        }
       />
     );
   };
