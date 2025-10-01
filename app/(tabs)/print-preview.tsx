@@ -17,7 +17,7 @@ export default function PrintPreview() {
     <SafeAreaView className="flex-1 bg-gray-50">
       {/* --- Header --- */}
       <View className="flex-row items-center px-4 py-3 bg-gray-50 border-b border-gray-200">
-        <TouchableOpacity onPress={() => router.back()}>
+        <TouchableOpacity onPress={() => router.push('/(tabs)/upload-success')}>
           <Feather name="arrow-left" size={24} color="black" />
         </TouchableOpacity>
         <Text className="flex-1 text-xl font-bold text-center">Print Preview</Text>
@@ -62,7 +62,7 @@ export default function PrintPreview() {
         <View className="flex-row items-center p-4 bg-gray-50 border-t border-gray-200">
           <TouchableOpacity
             className="flex-1 bg-gray-200 py-4 rounded-full items-center justify-center mr-2"
-            onPress={() => router.back()}
+            onPress={() => router.push('/(tabs)/upload-success')}
           >
             <Text className="text-gray-800 text-lg font-bold">Go Back to Edit</Text>
           </TouchableOpacity>

@@ -102,7 +102,7 @@ export default function OrderDetails() {
   useFocusEffect(
     useCallback(() => {
       const onBackPress = () => {
-        router.push('/order-history');
+        router.push('/(tabs)/order-history');
         return true;
       };
 
@@ -128,7 +128,7 @@ export default function OrderDetails() {
           <Text className="text-lg text-red-600">Failed to load order details</Text>
           <TouchableOpacity 
             className="mt-4 bg-red-600 px-6 py-3 rounded-lg"
-            onPress={() => router.push('/order-history')}
+            onPress={() => router.push('/(tabs)/order-history')}
           >
             <Text className="text-white font-bold">Go Back</Text>
           </TouchableOpacity>
@@ -146,7 +146,7 @@ export default function OrderDetails() {
     <SafeAreaView className="flex-1 bg-gray-50">
       {/* Header */}
       <View className="flex-row items-center px-4 py-3 bg-white border-b border-gray-200">
-        <TouchableOpacity onPress={() => router.push('/order-history')}>
+        <TouchableOpacity onPress={() => router.push('/(tabs)/order-history')}>
           <Feather name="arrow-left" size={24} color="black" />
         </TouchableOpacity>
         <Text className="flex-1 text-xl font-bold text-center">Order Details</Text>

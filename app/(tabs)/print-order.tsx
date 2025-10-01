@@ -74,11 +74,7 @@ export default function PrintOrder() {
     <SafeAreaView className="flex-1 bg-white">
       {/* --- Header --- */}
       <View className="flex-row items-center px-4 py-3 bg-white border-b border-gray-200">
-        <TouchableOpacity onPress={() => router.back()}>
-          <Feather name="arrow-left" size={24} color="black" />
-        </TouchableOpacity>
         <Text className="flex-1 text-xl font-bold text-center">Print Order</Text>
-        <View className="w-6" />
       </View>
 
       <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 100 }}>

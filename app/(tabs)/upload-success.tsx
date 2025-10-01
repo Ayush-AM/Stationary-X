@@ -9,7 +9,7 @@ export default function UploadSuccess() {
   // --- Handlers for Navigation ---
   const handleAddAnother = () => {
     // Navigates back to the print order screen to add more files
-    router.back();
+    router.push('/(tabs)/print-order');
   };
 
   const handleCheckout = () => {
@@ -25,7 +25,7 @@ export default function UploadSuccess() {
     <SafeAreaView className="flex-1 bg-gray-50">
       {/* --- Header --- */}
       <View className="flex-row items-center px-4 py-3 bg-gray-50">
-        <TouchableOpacity onPress={() => router.back()}>
+        <TouchableOpacity onPress={() => router.push('/(tabs)/print-order')}>
           <Feather name="arrow-left" size={24} color="black" />
         </TouchableOpacity>
         <Text className="flex-1 text-xl font-bold text-center">Upload Successful</Text>
