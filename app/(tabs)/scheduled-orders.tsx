@@ -4,7 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useState, useEffect } from 'react';
 import { BackHandler } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { getToken } from '@/utils/tokenStorage';
+import { getToken, saveData, getData } from '@/utils/tokenStorage';
 
 type ScheduledOrder = {
   id: string;
@@ -15,6 +15,7 @@ type ScheduledOrder = {
   scheduledFor: string;
   deliverySlot: string;
   createdAt: string;
+  slotDetails?: any;
   items: {
     id: string;
     qty: number;
@@ -44,12 +45,36 @@ type ScheduledOrder = {
   };
 };
 
+const fetchSlotDetails = async (date: string) => {
+  const token = await getToken();
+  if (!token) return null;
+
+  try {
+    const response = await fetch(`https://stationaryx-bd.onrender.com/api/v1/slots/${date}`, {
+      method: 'GET',
+      headers: {
+        'Authorization': token,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    if (response.ok) {
+      return await response.json();
+    }
+  } catch (error) {
+    console.error('Failed to fetch slot details:', error);
+  }
+  return null;
+};
+
 const fetchOrderById = async (orderId: string): Promise<ScheduledOrder | null> => {
   const token = await getToken();
   if (!token) {
     throw new Error('No authentication token found');
   }
 
+  // --- FIX IS HERE ---
+  // The URL now correctly uses the orderId variable
   const response = await fetch(`https://stationaryx-bd.onrender.com/api/v1/orders/${orderId}`, {
     method: 'GET',
     headers: {
@@ -62,9 +87,16 @@ const fetchOrderById = async (orderId: string): Promise<ScheduledOrder | null> =
     throw new Error(`HTTP error! status: ${response.status}`);
   }
 
-  const data = await response.json();
-  console.log('Order data:', data);
-  return data;
+  const orderData = await response.json();
+  
+  // Fetch slot details if scheduledFor exists
+  if (orderData.scheduledFor) {
+    const scheduledDate = new Date(orderData.scheduledFor).toISOString().split('T')[0];
+    const slotDetails = await fetchSlotDetails(scheduledDate);
+    orderData.slotDetails = slotDetails;
+  }
+  
+  return orderData;
 };
 
 const fetchScheduledOrders = async (): Promise<ScheduledOrder[]> => {
@@ -73,7 +105,6 @@ const fetchScheduledOrders = async (): Promise<ScheduledOrder[]> => {
     throw new Error('No authentication token found');
   }
 
-  // First get all orders
   const response = await fetch('https://stationaryx-bd.onrender.com/api/v1/orders/my', {
     method: 'GET',
     headers: {
@@ -87,17 +118,14 @@ const fetchScheduledOrders = async (): Promise<ScheduledOrder[]> => {
   }
 
   const data = await response.json();
-  console.log('All orders data:', data);
   
   if (data.success && data.orders) {
-    // Filter orders that are scheduled for future dates
-    const now = new Date();
-    const scheduledOrderIds = data.orders
-      .filter((order: any) => {
-        const scheduledDate = new Date(order.scheduledFor);
-        return scheduledDate > now && order.status !== 'COMPLETED' && order.status !== 'CANCELLED';
-      })
-      .map((order: any) => order.id);
+    // Filter orders with status "SCHEDULED"
+    const scheduledOrders = data.orders.filter((order: any) => order.status === 'SCHEDULED');
+    
+    // Store scheduled order IDs in secure storage
+    const scheduledOrderIds = scheduledOrders.map((order: any) => order.id);
+    await saveData('scheduledOrderIds', JSON.stringify(scheduledOrderIds));
     
     // Fetch detailed data for each scheduled order
     const detailedOrders = await Promise.all(
@@ -145,6 +173,9 @@ export default function ScheduledOrders() {
 
   useFocusEffect(
     useCallback(() => {
+      // Refresh orders when screen comes into focus
+      loadOrders();
+      
       const onBackPress = () => {
         router.push('/Profile');
         return true;
@@ -156,10 +187,14 @@ export default function ScheduledOrders() {
 
   const renderOrderItem = ({ item }: { item: ScheduledOrder }) => {
   const scheduledDate = new Date(item.scheduledFor).toLocaleDateString();
-  const scheduledTime = new Date(item.scheduledFor).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const totalAmount = (item.totalCents / 100).toFixed(2);
   const itemCount = item.items.reduce((sum, orderItem) => sum + orderItem.qty, 0);
   const firstProductName = item.items[0]?.product?.name || 'Unknown Product';
+  
+  // Use slot details if available, otherwise fallback to deliverySlot
+  const slotInfo = item.slotDetails && item.slotDetails.startTime && item.slotDetails.endTime ? 
+    `${item.slotDetails.startTime} - ${item.slotDetails.endTime}` : 
+    item.deliverySlot;
   
   return (
     <View className="bg-white p-4 rounded-xl mb-3 border border-gray-100">
@@ -178,8 +213,8 @@ export default function ScheduledOrders() {
       <View className="flex-row justify-between items-center mt-3 pt-3 border-t border-gray-100">
         <View>
           <Text className="text-sm text-gray-600">Scheduled for</Text>
-          <Text className="text-sm font-medium text-gray-800">{scheduledDate} at {scheduledTime}</Text>
-          <Text className="text-xs text-gray-500">{item.deliverySlot}</Text>
+          <Text className="text-sm font-medium text-gray-800">{scheduledDate}</Text>
+          <Text className="text-xs text-gray-500">{slotInfo}</Text>
         </View>
         <TouchableOpacity 
           className="bg-red-600 px-6 py-2.5 rounded-lg"

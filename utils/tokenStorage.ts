@@ -28,3 +28,21 @@ export const deleteToken = async (): Promise<void> => {
     throw error;
   }
 };
+
+export const saveData = async (key: string, value: string): Promise<void> => {
+  try {
+    await SecureStore.setItemAsync(key, value);
+  } catch (error) {
+    console.error(`Failed to save data for key ${key}:`, error);
+    throw error;
+  }
+};
+
+export const getData = async (key: string): Promise<string | null> => {
+  try {
+    return await SecureStore.getItemAsync(key);
+  } catch (error) {
+    console.error(`Failed to get data for key ${key}:`, error);
+    return null;
+  }
+};
