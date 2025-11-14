@@ -1,50 +1,170 @@
-# Welcome to your Expo app 👋
+# Stationary-X 📚
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A modern React Native mobile application for ordering stationery items online with instant printing services and scheduled delivery options.
 
-## Get started
+## Features ✨
 
-1. Install dependencies
+- **OTP Authentication**: Secure phone number verification
+- **Product Catalog**: Browse various stationery items (pens, notebooks, files, etc.)
+- **Shopping Cart**: Add, remove, and manage items
+- **Delivery Options**: Immediate or scheduled delivery
+- **Time Scheduling**: Select specific delivery times
+- **Product Details**: View detailed product information
+- **Order Management**: Cancel individual items or entire orders
 
+## Tech Stack 🛠️
+
+- **Framework**: React Native with Expo
+- **Navigation**: Expo Router
+- **Styling**: NativeWind (Tailwind CSS for React Native)
+- **HTTP Client**: Native Fetch API
+- **State Management**: React Hooks
+- **Icons**: Expo Vector Icons
+
+## Prerequisites 📋
+
+- Node.js (v16 or higher)
+- npm or yarn
+- Expo CLI
+- Android Studio (for Android development)
+- Xcode (for iOS development - macOS only)
+
+## Installation 🚀
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/Ayush-AM/Stationary-X.git
+   cd Stationary-X
+   ```
+
+2. **Install dependencies**
    ```bash
    npm install
    ```
 
-2. Start the app
-
+3. **Start the development server**
    ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+4. **Run on device/emulator**
+   - Press `a` for Android emulator
+   - Press `i` for iOS simulator
+   - Scan QR code with Expo Go app on your phone
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## API Endpoints 🌐
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+The app integrates with the following API endpoints:
 
-## Get a fresh project
+- **Send OTP**: `POST https://stationaryx-bd.onrender.com/api/v1/send_otp`
+- **Verify OTP**: `POST https://stationaryx-bd.onrender.com/api/v1/verify_otp`
 
-When you're ready, run:
+### API Request Format
 
-```bash
-npm run reset-project
+**Send OTP:**
+```json
+{
+  "phone": "+918830186796"
+}
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+**Verify OTP:**
+```json
+{
+  "phone": "+918830186796",
+  "code": "123456"
+}
+```
 
-## Learn more
+## Project Structure 📁
 
-To learn more about developing your project with Expo, look at the following resources:
+```
+Stationary-X/
+├── app/
+│   ├── (tabs)/
+│   │   ├── index.tsx          # Main home screen with OTP auth
+│   │   └── Cart.tsx           # Shopping cart functionality
+│   └── _layout.tsx
+├── assets/
+│   ├── images/                # Product and UI images
+│   └── icons/                 # App icons
+├── constants/
+│   ├── icons.ts              # Icon exports
+│   └── images.ts             # Image exports
+├── components/               # Reusable components
+└── README.md
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Key Features Implementation 🔧
 
-## Join the community
+### Authentication Flow
+1. Phone number input with +91 prefix
+2. OTP generation and SMS delivery
+3. OTP verification with JWT token response
+4. Automatic navigation to main app
 
-Join our community of developers creating universal apps.
+### Shopping Cart
+- Product listing with images and prices
+- Individual item management
+- Quantity adjustment
+- Order cancellation (full order or individual items)
+- Bottom slide-up modals for confirmations
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+### Delivery Scheduling
+- Immediate delivery option
+- Custom time selection with hover-like effects
+- Time picker with hours and minutes
+- Delivery address management
+
+## Screens 📱
+
+1. **Intro Screen**: Welcome screen with app introduction
+2. **Authentication**: Phone number input and OTP verification
+3. **Home Screen**: Product categories and featured items
+4. **Cart Screen**: Shopping cart with delivery options
+5. **Product Details**: Individual product information
+6. **Time Scheduler**: Custom delivery time selection
+
+## Development Commands 💻
+
+```bash
+# Start development server
+npm start
+
+# Run on Android
+npm run android
+
+# Run on iOS
+npm run ios
+
+# Run on web
+npm run web
+
+# Reset project (clean start)
+npm run reset-project
+
+# Lint code
+npm run lint
+```
+
+## Contributing 🤝
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## License 📄
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## Contact 📧
+
+**Ayush** - [GitHub](https://github.com/Ayush-AM)
+
+Project Link: [https://github.com/Ayush-AM/Stationary-X](https://github.com/Ayush-AM/Stationary-X)
+
+---
+
+Made with ❤️ using React Native and Expo
